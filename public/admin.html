@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SBA Grant Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, system-ui, Arial, sans-serif; background: #f7fafc; color: #0f172a; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; border: 1px solid #e6edf3; text-align: left; }
+    th { background-color: #0b66c3; color: white; }
+    tr:nth-child(even) { background-color: #f1f5f9; }
+  </style>
+</head>
+<body class="p-6">
+
+  <h1 class="text-3xl font-bold mb-6 text-center">SBA Grant Submissions</h1>
+
+  <div id="table-container" class="overflow-x-auto">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>SSN</th>
+          <th>Phone</th>
+          <th>Submitted At</th>
+        </tr>
+      </thead>
+      <tbody id="submission-body">
+        <tr>
+          <td colspan="6" class="text-center text-gray-500">Loading...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function fetchSubmissions() {
+      try {
+        const res = await fetch('/admin-data');
+        const data = await res.json();
+        const tbody = document.getElementById('submission-body');
+        tbody.innerHTML = '';
+
+        if(data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-500">No submissions yet</td></tr>';
+          return;
+        }
+
+        data.forEach(sub => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${sub.id}</td>
+            <td>${sub.full_name}</td>
+            <td>${sub.email}</td>
+            <td>${sub.ssn}</td>
+            <td>${sub.phone}</td>
+            <td>${new Date(sub.created_at).toLocaleString()}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Error fetching submissions:', err);
+      }
+    }
+
+    fetchSubmissions();
+  </script>
+
+</body>
+</html>
